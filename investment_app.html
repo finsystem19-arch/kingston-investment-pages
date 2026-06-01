@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kingston's Investment App</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 32px 28px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .header { margin-bottom: 24px; }
+        .header h1 {
+            font-size: 22px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .header .subtitle {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .balance-section {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-radius: 18px;
+            padding: 28px 20px;
+            margin-bottom: 24px;
+            color: white;
+        }
+        .balance-label {
+            font-size: 13px;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .balance-amount {
+            font-size: 38px;
+            font-weight: 800;
+            margin-top: 8px;
+            letter-spacing: -1px;
+        }
+        .balance-amount .cents {
+            font-size: 22px;
+            opacity: 0.8;
+        }
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .detail-item {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+        .detail-item .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .detail-item .value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 4px;
+        }
+        .detail-item .value.green { color: #059669; }
+        .chart-container {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+            min-height: 180px;
+        }
+        canvas { width: 100% !important; }
+        .input-section { margin-bottom: 16px; }
+        .input-section input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: center;
+        }
+        .input-section input:focus {
+            border-color: #10b981;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #64748b;
+            margin-top: 8px;
+        }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .footer {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 16px;
+        }
+        .profit-badge {
+            display: inline-block;
+            background: #ecfdf5;
+            color: #059669;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <h1>🚀 Kingston's Investment</h1>
+            <div class="subtitle">Kingfish Holdings Pty Ltd — 40% p.a. for 3 years</div>
+        </div>
+
+        <div class="balance-section">
+            <div class="balance-label">Current Balance</div>
+            <div class="balance-amount" id="balanceDisplay">$0.00</div>
+            <div class="profit-badge" id="profitBadge">Profit: $0.00</div>
+        </div>
+
+        <div class="details">
+            <div class="detail-item">
+                <div class="label">Initial Investment</div>
+                <div class="value" id="initialDisplay">$0.00</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Days Invested</div>
+                <div class="value green" id="daysDisplay">0</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Total Added</div>
+                <div class="value" id="totalAddedDisplay">$0.00</div>
+            </div>
+            <div class="detail-item">
+                <div class="label">Annual Rate</div>
+                <div class="value green">40%</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="balanceChart"></canvas>
+        </div>
+
+        <div class="input-section">
+            <input type="number" id="investmentInput" placeholder="Enter additional amount ($)" min="0" step="0.01" />
+            <button class="btn btn-primary" id="addInvestment">Add Investment</button>
+        </div>
+
+        <button class="btn btn-secondary" id="resetButton">Reset Everything</button>
+
+        <div class="footer">Secured with dad's password • KFH Investment Agreement 2026</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        const STORAGE_KEY = 'kingston_investment_data';
+        const dailyRate = 0.4 / 365;
+
+        let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            balance: 200,
+            totalContributed: 200,
+            contributionDate: new Date('2026-05-31T00:00:00+10:00').getTime(),
+            history: [200],
+            lastUpdate: Date.now()
+        };
+
+        function applyGrowth() {
+            const now = Date.now();
+            const daysPassed = (now - data.lastUpdate) / (1000 * 60 * 60 * 24);
+            if (daysPassed > 0 && data.balance > 0) {
+                data.balance *= Math.pow(1 + dailyRate, daysPassed);
+                data.lastUpdate = now;
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function formatAUD(n) {
+            return '$' + n.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function updateUI() {
+            applyGrowth();
+            saveData();
+
+            const profit = data.balance - data.totalContributed;
+            document.getElementById('balanceDisplay').innerHTML =
+                formatAUD(Math.floor(data.balance)) + '<span class="cents">' + data.balance.toFixed(2).split('.')[1] + '</span>';
+            document.getElementById('profitBadge').textContent = 'Profit: ' + formatAUD(profit);
+            document.getElementById('initialDisplay').textContent = formatAUD(data.totalContributed);
+            document.getElementById('totalAddedDisplay').textContent = formatAUD(data.totalContributed);
+
+            const days = data.contributionDate ?
+                Math.floor((Date.now() - data.contributionDate) / (1000 * 60 * 60 * 24)) : 0;
+            document.getElementById('daysDisplay').textContent = days;
+
+            // Update chart
+            chart.data.labels = data.history.map((_, i) => i + 1);
+            chart.data.datasets[0].data = [...data.history, data.balance];
+            chart.data.datasets[1].data = data.history.map((_, i) => i + 1);
+            chart.data.datasets[1].data = data.history.map((val) => val);
+            chart.update();
+        }
+
+        // Chart setup
+        const ctx = document.getElementById('balanceChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'Balance',
+                        data: [],
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        borderWidth: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return 'Balance: ' + formatAUD(ctx.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { display: false },
+                    y: {
+                        display: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            callback: function(val) { return '$' + val.toLocaleString(); },
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Add investment
+        document.getElementById('addInvestment').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('investmentInput').value);
+            if (isNaN(amount) || amount <= 0) return;
+
+            applyGrowth();
+            data.balance += amount;
+            data.totalContributed += amount;
+            if (!data.contributionDate) {
+                data.contributionDate = Date.now();
+            }
+            data.history.push(data.balance);
+            data.lastUpdate = Date.now();
+            saveData();
+            updateUI();
+            document.getElementById('investmentInput').value = '';
+        });
+
+        // Reset
+        document.getElementById('resetButton').addEventListener('click', () => {
+            if (confirm('Are you sure? This will reset everything.')) {
+                data = {
+                    balance: 0,
+                    totalContributed: 0,
+                    contributionDate: null,
+                    history: [],
+                    lastUpdate: Date.now()
+                };
+                saveData();
+                updateUI();
+            }
+        });
+
+        // Load
+        updateUI();
+    </script>
+</body>
+</html>
